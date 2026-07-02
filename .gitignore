@@ -1,0 +1,54 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Django
+*.log
+*.pot
+*.pyc
+*.sqlite3
+*.db
+
+# Environment and secrets
+.env
+.env.*
+*.key
+*.pem
+*.crt
+secrets/local.py
+**/secrets.py
+
+# IDE / editor
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Model and large binary artifacts
+*.pt
+*.safetensors
+*.bin
+*.onnx
+*.h5
+*.joblib
+*.pkl
+*.pickle
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local media / uploads
+media/
+uploads/
