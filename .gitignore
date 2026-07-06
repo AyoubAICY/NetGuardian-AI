@@ -26,7 +26,6 @@ env/
 *.pem
 *.crt
 secrets/local.py
-**/secrets.py
 
 # IDE / editor
 .vscode/
