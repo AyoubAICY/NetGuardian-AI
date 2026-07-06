@@ -1,60 +1,102 @@
 # NetworkGuardian
 
-> Note: This system is currently under test and development. It is not ready for production use.
+> Experimental cybersecurity platform. Under active development and not ready for production.
 
-NetworkGuardian is an experimental cybersecurity platform that combines AI-driven monitoring, backend architecture, encryption, firewall logic, and a worker-based automation pipeline. The project is being developed in stages, with Ayoub contributing the initial backend architecture and AI foundation, while the remaining cybersecurity features are being expanded around cryptography, firewall protections, and the monitoring worker.
+NetworkGuardian is a Django-based security prototype that combines AI-driven monitoring, anomaly detection, encrypted credential management, notification workflows, and automated incident response.
 
 ## Project status
 
-- Backend architecture and initial AI components: approximately 50%
-- Cybersecurity features, cryptography, firewall, and worker automation: approximately 50%
-- Current state: active development and testing
+- Core Django architecture is implemented.
+- AI and decision modules are part of the current prototype.
+- Monitoring, alerting, and response workflows are under active development.
+- This repository is intended for testing, experimentation, and iterative improvement.
 
-## Overview
+## Key features
 
-NetworkGuardian aims to provide:
 - Network monitoring and anomaly detection
-- AI-assisted decision making for suspicious activity
-- Secure WhatsApp alerting and status updates
-- Encrypted credential handling and secure worker execution
-- Firewall and attack-response logic
+- AI-assisted risk evaluation with automated decision support
+- WhatsApp alerting for high-risk incidents
+- Encrypted snapshot and credential handling
+- Worker-based background orchestration
+- Modular Django app structure for extensibility
 
-## Main modules
+## Repository modules
 
-- dashboard_api: web dashboard and system control interface
-- network_monitor: network collection and firewall-related monitoring
-- anomaly_detector: anomaly detection logic
-- alerting: alert handling and notification pipeline
-- decision_engine: decision and risk evaluation
-- edge_agent: edge-side components and local monitoring helpers
-- gardianIA: core Django project settings, routing, and worker orchestration
+- `dashboard_api` — web dashboard, user profile and system control views
+- `network_monitor` — monitoring, firewall logic, and network data collection
+- `anomaly_detector` — anomaly detection models and inference utilities
+- `alerting` — alert processing, notification pipeline, and secure storage
+- `decision_engine` — risk scoring, decision logic, and LLM-assisted response generation
+- `edge_agent` — edge-side monitoring helpers, encryption, and device interaction
+- `gardianIA` — Django project settings, URL routing, worker orchestration
 
-## Architecture highlights
+## Prerequisites
 
-- Django-based backend with modular app structure
-- Worker-driven monitoring loop for continuous operation
-- Encrypted storage for sensitive credentials
-- Event-driven processing from monitoring to alerting and response
+- Windows environment (project is currently configured for Windows paths)
+- Python 3.12+ virtual environment
+- Git for repository management
+- Reliable internet access for dependency installation
 
-## Getting started
+## Installation
 
-1. Create and activate a virtual environment
-2. Install dependencies from the project requirements or setup file
-3. Run database migrations
-4. Start the Django development server
+From the repository root:
 
-Example:
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
 
-```bash
+
+## Setup
+
+1. Activate the virtual environment:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+2. Apply database migrations:
+
+```powershell
 python manage.py migrate
+```
+
+3. Create a superuser if needed:
+
+```powershell
+python manage.py createsuperuser
+```
+
+## Run the application
+
+Start the Django development server:
+
+```powershell
 python manage.py runserver
 ```
 
-## Security note
+## Worker and decision execution
 
-This project is still being tested. Do not deploy it in a production environment without review, hardening, and additional validation.
+- The `gardianIA.worker` module contains worker orchestration logic.
+- The `decision_engine` app evaluates risk and can trigger WhatsApp alerts and automated actions.
+- High-risk decisions are currently handled by `risk_score >= 0.8` logic in `decision_engine/decision.py`.
 
-## Contribution note
+## Security and usage caution
 
-This repository is a work in progress. The current goal is to evolve the system from an experimental prototype into a more robust security platform.
+- This project is not production hardened.
+- Do not expose this installation to public networks without security review.
+- Sensitive secrets should be managed securely, not committed to source control.
 
+## Recommended next steps
+
+- Review `gardianIA/settings.py` and configure any required environment-specific settings.
+- Validate the WhatsApp integration before using it with real phone numbers.
+- Test the decision workflow in a controlled environment.
+
+## Note
+
+- The Backend Architecture and AI Components Developed by Ayoub Ardem.
+- Cybersecurity features, cryptography, firewall, and worker automation Developed by AI.
+- Use this repository for experimentation and feature development.

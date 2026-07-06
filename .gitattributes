@@ -1,0 +1,12 @@
+* text=auto eol=crlf
+# Force Python files to use LF in the repo and CRLF in the working tree on Windows
+*.py text eol=lf
+# Keep binary files alone
+*.safetensors binary
+*.pt binary
+*.bin binary
+*.whl binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary

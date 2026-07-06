@@ -1,4 +1,11 @@
 import json
+import subprocess
+from time import sleep
+
+import langchain
+from langchain.chains import LLMChain
+from langchain.llms import LLaMA
+from langchain.prompts import PromptTemplate
 
 from cryptography.fernet import Fernet, InvalidToken
 from django.apps import apps
@@ -37,6 +44,64 @@ def _get_active_whatsapp_user():
 def make_decision(incidence):
     risk_score = float(incidence.get("risk_score", 0.0))
     user = _get_active_whatsapp_user()
+
+    if risk_score >= 0.8 and user and user.raw_phone and user.token:
+        try:
+            from pywa import WhatsApp
+
+            wa = WhatsApp(
+                phone_number_id=user.raw_phone,
+                token=user.token,
+            )
+            wa.send_message(
+                to=user.raw_phone,
+                text=(
+                    f"Hello, the system has detected a high risk of {risk_score:.1f}. "
+                    f"Read the explanation: {incidence.get('explanation', 'No explanation provided.')}"
+                ),
+            )
+            sleep(600)
+            llm = LLaMA(model_path="/app/decision_engine/models/llama-2-7b-chat.gguf")
+            prompt_template = PromptTemplate(
+                input_variables=["risk_score", "explanation"],
+                template=(
+                    "You are a security analyst that specializes in risk control and defense from cyber attacks inside a Local Area Network (LAN). "
+                    "A system has detected a risk score of {risk_score}. "
+                    "The explanation for this risk is: {explanation}. "
+                    "Please do a detailed analysis of the situation and recommend an action to mitigate the risk. "
+                    "This action will be executed by a network guardian system that can take actions such as blocking IP addresses, isolating devices, and other defensive measures. "
+                    "Do not provide any code or scripts in your response, only safe and clear actions that are not dangerous for the network or devices."
+                )
+            )
+            llm_chain = LLMChain(llm=llm, prompt=prompt_template)
+            action = llm_chain.run(
+                risk_score=risk_score,
+                explanation=incidence.get("explanation", "No explanation provided."),
+            )
+                
+            if action:
+                llm_output = llm.run(f"Please check the action {action} for safety and clarity. If it is safe, return the action to be executed. If it is not safe, return False.")
+                if llm_output == False:
+                    action = None
+                    while not action:
+                        action = llm_chain.run(
+                                    risk_score=risk_score,
+                                    explanation=incidence.get("explanation", "No explanation provided."),
+                                )
+                        llm_output = llm.run(f"Please check the action {action} for safety and clarity. If it is safe, return the action to be executed. If it is not safe, return False.")
+                        if llm_output == False:
+                            action = None
+                        else:
+                            action = llm_output
+                            subprocess.run(action, shell=True, check=True)
+
+                else:
+                    pass
+            
+
+
+        except Exception:
+            pass
 
     if risk_score >= 0.6 and user and user.raw_phone and user.token:
         try:
