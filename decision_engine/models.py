@@ -6,7 +6,7 @@ from dashboard_api.models import UserProfile
 class Snapshot(models.Model):
     user = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name="snapshots", null=True, blank=True)
     incidence_id = models.CharField(max_length=255)
-    risk_score = models.FloatField()
+    risk_score = models.CharField()
     explanation = models.TextField(blank=True, null=True)
     status = models.CharField(max_length=15)
     created_at = models.DateTimeField(auto_now_add=True)

@@ -4,8 +4,8 @@ from time import sleep
 
 import langchain
 from langchain.chains import LLMChain
-from langchain.llms import LLaMA
 from langchain.prompts import PromptTemplate
+from langchain_huggingface import HuggingFaceEndpoint
 
 from cryptography.fernet import Fernet, InvalidToken
 from django.apps import apps
@@ -45,23 +45,25 @@ def make_decision(incidence):
     risk_score = float(incidence.get("risk_score", 0.0))
     user = _get_active_whatsapp_user()
 
-    if risk_score >= 0.8 and user and user.raw_phone and user.token:
+    if risk_score >= 0.8 and user and user.raw_phone:
         try:
-            from pywa import WhatsApp
+            import pywhatkit
 
-            wa = WhatsApp(
-                phone_number_id=user.raw_phone,
-                token=user.token,
-            )
-            wa.send_message(
-                to=user.raw_phone,
-                text=(
+            text=(
                     f"Hello, the system has detected a high risk of {risk_score:.1f}. "
                     f"Read the explanation: {incidence.get('explanation', 'No explanation provided.')}"
-                ),
-            )
+                )
+
+            pywhatkit.sendwhatmsg_instantly(user.raw_phone, text)
+            
             sleep(600)
-            llm = LLaMA(model_path="/app/decision_engine/models/llama-2-7b-chat.gguf")
+            llm = HuggingFaceEndpoint(
+                    repo_id="ZySec-AI/SecurityLLM",
+                    task="text-generation",
+                    max_new_tokens=512,
+                    temperature=0.1,  # Low temperature is recommended for factual cybersecurity tasks
+                    do_sample=False
+                )
             prompt_template = PromptTemplate(
                 input_variables=["risk_score", "explanation"],
                 template=(
@@ -103,26 +105,26 @@ def make_decision(incidence):
         except Exception:
             pass
 
-    if risk_score >= 0.6 and user and user.raw_phone and user.token:
+    if risk_score >= 0.6 and user and user.raw_phone :
         try:
-            from pywa import WhatsApp
+            import pywhatkit
 
-            wa = WhatsApp(
-                phone_number_id=user.raw_phone,
-                token=user.token,
-            )
-            wa.send_message(
-                to=user.raw_phone,
-                text=(
-                    f"Hello, the system has detected a risk of {risk_score:.1f}. "
+            text=(
+                    f"Hello, the system has detected a high risk of {risk_score:.1f}. "
                     f"Read the explanation: {incidence.get('explanation', 'No explanation provided.')}"
-                ),
-            )
+                )
+                
+            pywhatkit.sendwhatmsg_instantly(user.raw_phone, text)
+            
         except Exception:
             pass
 
     if risk_score >= 0.4 and user and user.raw_phone:
         start_network_guardian(user.raw_phone, interval_seconds=900)
+
+    if risk_score <= 0.2 and user and user.raw_phone:
+        pass
+
 
 
 def iter_decrypted_snapshots():

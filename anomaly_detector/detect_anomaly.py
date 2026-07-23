@@ -18,12 +18,16 @@ from .secrets import (
     get_anomaly_signing_private_key_path,
     get_network_monitor_url,
     get_private_key_path,
+    get_hf_token,
 )
 from .utils import DETECTANOMALY, Data, build_feature_frame, normalize_edge_agent_payload
 
+import warnings
+warnings.filterwarnings("ignore", category=UserWarning, message=".*nested tensors.*")
 
 MODEL_PATH = Path(__file__).resolve().parent / "models" / "model.pt"
 TOKENIZER_NAME = "bert-base-uncased"
+get_hf_token()
 
 
 def _get_class_label(class_index):
@@ -136,27 +140,55 @@ def _load_model():
 
 
 def _decode_binary_field(value):
+    if value is None:
+        return b""
+    if isinstance(value, memoryview):
+        return value.tobytes()
     if isinstance(value, bytes):
         return value
-    if isinstance(value, str):
-        try:
-            return base64.b64decode(value, validate=True)
-        except Exception:
-            return value.encode("utf-8")
-    raise TypeError("Unsupported binary field type.")
 
+    if isinstance(value, str):
+        # Clean quotes and whitespace
+        cleaned = value.strip().strip('"\'')
+        
+        # Strip literal python byte prefixes if stringified (e.g., "b'...'")
+        if cleaned.startswith("b'") or cleaned.startswith('b"'):
+            cleaned = cleaned[2:-1]
+
+        # 1. Try standard Base64 with padding adjustment
+        try:
+            missing_padding = len(cleaned) % 4
+            if missing_padding:
+                cleaned += '=' * (4 - missing_padding)
+            return base64.b64decode(cleaned)
+        except Exception:
+            pass
+
+        # 2. Try Hex decoding (if data was transmitted in hex)
+        try:
+            return bytes.fromhex(cleaned)
+        except Exception:
+            pass
+
+        # 3. Fallback to raw utf-8 encoding if already raw text
+        return cleaned.encode("utf-8")
+
+    raise TypeError(f"Unsupported binary field type: {type(value)}")
 
 def _decrypt_row(row, decryptor: Decryptor):
-    encrypted_key = _decode_binary_field(row["encrypted_key"])
-    encrypted_data = _decode_binary_field(row["encrypted_data"])
-    signature = _decode_binary_field(row["signature"])
+    if len(row["encrypted_key"]) == 256 and len(row["encrypted_data"]) == 256 and len(row["signature"]) == 256:
+        encrypted_key = _decode_binary_field(row["encrypted_key"])
+        encrypted_data = _decode_binary_field(row["encrypted_data"])
+        signature = _decode_binary_field(row["signature"])
 
-    aes_key = decryptor.decrypt_key(encrypted_key)
-    if not decryptor.verify_signature(encrypted_data, aes_key, signature):
-        raise ValueError("Invalid signature on encrypted payload.")
+        aes_key = decryptor.decrypt_key(encrypted_key)
+        if not decryptor.verify_signature(encrypted_data, aes_key, signature):
+                raise ValueError("Invalid signature on encrypted payload.")
 
-    plaintext = decryptor.decrypt_data(encrypted_data, aes_key)
-    return json.loads(plaintext.decode("utf-8"))
+        plaintext = decryptor.decrypt_data(encrypted_data, aes_key)
+        return json.loads(plaintext.decode("utf-8"))
+    else:
+        pass
 
 
 def _build_normalized_payload_preview(normalized_payload):
@@ -367,27 +399,36 @@ def detect_anomalies():
 
     results = []
     for row in rows:
-        payload = _decrypt_row(row, decryptor)
-        normalized_payload = normalize_edge_agent_payload(payload)
-        feature_frame = build_feature_frame(normalized_payload)
-        normalized_payload_preview = _build_normalized_payload_preview(normalized_payload)
-        dataset = Data(feature_frame, tokenizer=tokenizer)
-        input_ids, attention_mask, _ = dataset[0]
-        class_index, probabilities = model.predict(
-            input_ids.unsqueeze(0),
-            attention_mask.unsqueeze(0),
-        )
-        payload_status = _build_payload_status(payload)
-        resilience_assessment = _build_resilience_assessment(payload_status, normalized_payload)
-        alerting_record = _build_alerting_record(
-            result_payload_status=payload_status,
-            normalized_payload=normalized_payload,
-            class_index=class_index,
-            probabilities=probabilities,
-        )
+        if len(row["encrypted_key"]) == 256 and len(row["encrypted_data"]) == 256 and len(row["signature"]) == 256:
+            payload = _decrypt_row(row, decryptor)
+            normalized_payload = normalize_edge_agent_payload(payload)
+            feature_frame = build_feature_frame(normalized_payload)
+            normalized_payload_preview = _build_normalized_payload_preview(normalized_payload)
+            dataset = Data(feature_frame, tokenizer=tokenizer)
+            input_ids, attention_mask, _ = dataset[0]
+            with torch.no_grad():
+                import traceback
 
-        results.append(
-            {
+                try:
+                    class_index, probabilities = model.predict(
+                        input_ids.unsqueeze(0),
+                        attention_mask.unsqueeze(0),
+                    )
+                except Exception as e:
+                    print("--- MODEL CRASHED HERE ---")
+                    traceback.print_exc()
+
+            payload_status = _build_payload_status(payload)
+            resilience_assessment = _build_resilience_assessment(payload_status, normalized_payload)
+            alerting_record = _build_alerting_record(
+                result_payload_status=payload_status,
+                normalized_payload=normalized_payload,
+                class_index=class_index,
+                probabilities=probabilities,
+            )
+
+            results.append(
+              {
                 "payload_status": payload_status,
                 "predicted_class_label": _get_class_label(class_index),
                 "predicted_class_index": class_index,
@@ -396,8 +437,8 @@ def detect_anomalies():
                 "normalized_payload_preview": normalized_payload_preview,
                 "alerting_record": alerting_record,
                 "alerting_text": _build_alerting_text(alerting_record),
-            }
-        )
+              }
+            )
 
     return results
 

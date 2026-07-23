@@ -39,7 +39,29 @@ NetworkGuardian is a Django-based security prototype that combines AI-driven mon
 
 ## Installation
 
-From the repository root:
+Follow these exact steps to make sure your system works perfectly:
+
+### Step 1: Download the Official File
+1. Open your web browser.
+2. Go **only** to the official website: [https://npcap.com](https://npcap.com).
+3. Look for the **"Downloading and Installing Npcap"** section.
+4. Click on the link for the latest **Npcap installer** (e.g., `npcap-1.80.exe` or a newer version) to download it.
+
+### Step 2: Run the Installer (Important Option)
+1. Locate the downloaded `.exe` file on your laptop and double-click it.
+2. Click **I Agree** on the license terms.
+3. When you reach the **Installation Options** page, you **MUST check this box**:
+   * `[✓] Install Npcap in WinPcap API-compatible Mode`
+   *(If you skip this, the system still won't be able to find the driver!)*
+4. Click **Install** and wait for it to finish.
+
+### Step 3: Restart Your Tools
+1. Completely **close** your code editor (VS Code, PyCharm, etc.) or Command Prompt.
+2. Reopen your project.
+3. Run your script again.
+
+
+### From the repository root:
 
 ```powershell
 python -m venv .venv

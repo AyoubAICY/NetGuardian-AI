@@ -3,6 +3,7 @@ import subprocess
 import os
 from collections import Counter, defaultdict
 from datetime import datetime
+import netifaces
 
 class ARPMonitor:
     def __init__(self):
@@ -11,16 +12,25 @@ class ARPMonitor:
         self.arp_table = {}  # Track IP-MAC mappings
 
     def get_router_ip(self):
-        """Get router IP address"""
-        os_name = os.name
         try:
-            if os_name == "posix":
-                output = subprocess.check_output("ip route | grep default | awk '{print $3}'", shell=True).decode().strip()
-            else:
-                output = subprocess.check_output("ipconfig | findstr /i 'Default Gateway'", shell=True).decode().strip().split()[-1]
-            return output
-        except:
-            return "192.168.1.1"
+        # Get default gateway map for IPv4 (af_inet)
+            gateways = netifaces.gateways()
+            default_gateway = gateways.get('default', {}).get(netifaces.AF_INET)
+            if default_gateway:
+                return default_gateway[0]  # Returns IP address string
+        except Exception as e:
+            print(f"Error retrieving router IP: {e}")
+        return " "
+        #"""Get router IP address"""
+        #os_name = os.name
+        #try:
+            #if os_name == "posix":
+                #output = subprocess.check_output("ip route | grep default | awk '{print $3}'", shell=True).decode().strip()
+            #else:
+                #output = subprocess.check_output("ipconfig | findstr /i 'Default Gateway'", shell=True).decode().strip().split()[-1]
+            #return output
+        #except:
+            #return "192.168.1.1"
 
     def get_router_mac(self, router_ip):
         """Get router MAC address"""

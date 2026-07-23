@@ -18,8 +18,10 @@ _load_env_file()
 
 
 def get_network_monitor_url():
-    return os.getenv("URL", "http://127.0.0.1:8000/network-monitor/get_network_data/")
+    return os.getenv("URL")
 
+def get_hf_token():
+    return os.getenv("HF_TOKEN")
 
 def get_anomaly_role():
     return os.getenv("ROLE", "anomaly_detector")
@@ -48,7 +50,7 @@ def get_private_key_path():
 
 
 def get_alerting_url():
-    return os.getenv("ALERTING_URL", "http://127.0.0.1:8000/alerting/ingest/")
+    return os.getenv("ALERTING_URL")
 
 
 def get_alerting_transport_key():

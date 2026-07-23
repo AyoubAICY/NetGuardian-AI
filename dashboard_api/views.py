@@ -49,17 +49,14 @@ class NetworkGuardianDashboardView(View):
             return
 
         phone = getattr(user, "raw_phone", None)
-        token = getattr(user, "token", None)
-        if not phone or not token:
+        if not phone:
             return
 
         try:
-            from pywa import WhatsApp
-
-            wa = WhatsApp(phone_number_id=phone, token=token)
-            wa.send_message(
-                to=phone,
-                text="NetworkGuardian stopped. Start it again whenever you want to resume monitoring.",
+            import pywhatkit as wa
+            wa.sendwhatmsg_instantly(
+                phone,
+                "NetworkGuardian stopped. Start it again whenever you want to resume monitoring.",
             )
         except Exception:
             pass
@@ -67,7 +64,7 @@ class NetworkGuardianDashboardView(View):
     def post(self, request):
         action = request.POST.get("action", "start").strip().lower()
         phone_value = request.POST.get("whatsapp_phone", "").strip()
-        token_value = request.POST.get("token", "").strip()
+      
         if action != "stop" and self._is_rate_limited(request):
             return self._render(
                 request,
@@ -93,12 +90,12 @@ class NetworkGuardianDashboardView(View):
                 )
 
             user = None
-            if phone_value and token_value:
+            if phone_value and phone_value.strip():
                 user = UserProfile.get_by_raw_phone(phone_value)
                 if user is None:
-                    user = UserProfile.create_secure(raw_phone=phone_value, token=token_value)
+                    user = UserProfile.create_secure(raw_phone=phone_value)
                 else:
-                    user.update_token(token_value)
+                    pass
 
             start_result = start_network_guardian(
                 phone_value,

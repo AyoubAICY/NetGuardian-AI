@@ -2,6 +2,8 @@ from scapy.all import sniff , DNS , IP , TCP , UDP , ARP , ICMP
 from .network import handle_0x01 , handle_0x03
 import subprocess , re , os
 from collections import Counter, defaultdict
+import netifaces
+
 
 interface = None
 
@@ -10,13 +12,26 @@ class RouterInfo:
         self.interface = interface
         self.filters = filters
     
+    #def get_router_ip(self):
+        #os_name = os.name
+        #if os_name == "posix":
+            #router_ip = subprocess.check_output("ip route | grep default | awk '{print $3}'", shell=True).decode().strip()
+        #else:
+            #router_ip = subprocess.check_output("ipconfig | findstr /i 'Default Gateway'", shell=True).decode().strip().split()[-1]
+        #return router_ip
+    
+    
+
     def get_router_ip(self):
-        os_name = os.name
-        if os_name == "posix":
-            router_ip = subprocess.check_output("ip route | grep default | awk '{print $3}'", shell=True).decode().strip()
-        else:
-            router_ip = subprocess.check_output("ipconfig | findstr /i 'Default Gateway'", shell=True).decode().strip().split()[-1]
-        return router_ip
+        try:
+        # Get default gateway map for IPv4 (af_inet)
+            gateways = netifaces.gateways()
+            default_gateway = gateways.get('default', {}).get(netifaces.AF_INET)
+            if default_gateway:
+                return default_gateway[0]  # Returns IP address string
+        except Exception as e:
+            print(f"Error retrieving router IP: {e}")
+        return None
 
     def get_router_mac(self, router_ip):
         os_name = os.name

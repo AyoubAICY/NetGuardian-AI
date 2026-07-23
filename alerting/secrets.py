@@ -40,7 +40,7 @@ def get_alerting_signing_private_key_path():
 
 
 def get_decision_engine_url():
-    return os.getenv("DECISION_ENGINE_URL", "http://127.0.0.1:8000/decision-engine/ingest/")
+    return os.getenv("DECISION_ENGINE_URL")
 
 
 def get_decision_engine_transport_key():

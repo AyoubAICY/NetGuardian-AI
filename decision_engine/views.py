@@ -161,10 +161,16 @@ class DecisionEngineIngressView(APIView):
     def _build_llm_decision(self, alert_prediction, telemetry_trust_features, anomaly_alerts):
         try:
             from langchain.chains import LLMChain
-            from langchain.llms import LLaMA
+            from langchain_huggingface import HuggingFaceEndpoint
             from langchain.prompts import PromptTemplate
 
-            llm = LLaMA(model_path="/app/gardianIA/decision_engine/models/llama-2-7b-chat-hf")
+            llm = HuggingFaceEndpoint(
+                repo_id="ZySec-AI/SecurityLLM",
+                task="text-generation",
+                max_new_tokens=512,
+                temperature=0.1,
+                do_sample=False
+            )
             prompt_template = PromptTemplate(
                 input_variables=["prediction", "telemetry_trust_features", "anomaly_alerts"],
                 template=(
