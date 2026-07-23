@@ -93,11 +93,16 @@ python manage.py createsuperuser
 
 ## Run the application
 
-Start the Django development server:
+1. add file .env for each app before running Django development server:
+[https://github.com/AyoubArdem/NetGuardian-AI/blob/main/.env_example](.env_example).
+
+2. start the Django development server:
 
 ```powershell
 python manage.py runserver
 ```
+<img src="./image/UIPage.png"></img>
+
 
 ## Worker and decision execution
 
