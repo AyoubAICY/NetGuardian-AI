@@ -93,7 +93,7 @@ python manage.py createsuperuser
 
 ## Run the application
 
-1. add file .env for each app before running Django development server:
+1. add file `.env`  for each app before running Django development server:
    [.env_example](https://github.com/AyoubArdem/NetGuardian-AI/blob/main/.env_example)
 
 2. start the Django development server:
