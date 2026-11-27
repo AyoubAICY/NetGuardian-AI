@@ -124,6 +124,6 @@ python manage.py runserver
 
 ## Note
 
-- The Backend Architecture , AI Components and Models Developed by Ayoub Ardem.
+- The Backend Architecture , AI Components and Models Developed by Ayoub.
 - Cybersecurity features, cryptography, firewall,UI Page, and worker automation Developed by AI using Prompt Engineering.
 - Use this repository for experimentation and feature development.
